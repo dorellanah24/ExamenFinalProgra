@@ -1,0 +1,121 @@
+﻿<h1>Examen Final - Chat UMG</h1>
+
+<hr>
+
+<h2>Login</h2>
+
+<input type="text" id="usuario" placeholder="Usuario">
+<br><br>
+
+<input type="password" id="password" placeholder="Contraseña">
+<br><br>
+
+<button onclick="login()">Ingresar</button>
+
+<p id="resultado"></p>
+
+<hr>
+
+<h2>Enviar Mensaje</h2>
+
+<textarea id="mensaje" rows="4" cols="50" placeholder="Escribe tu mensaje"></textarea>
+
+<br><br>
+
+<button onclick="enviarMensaje()">Enviar Mensaje</button>
+
+<script>
+
+    let token = "";
+
+    async function login() {
+
+        const usuario = document.getElementById("usuario").value;
+        const password = document.getElementById("password").value;
+
+        try {
+
+            const respuesta = await fetch(
+                "https://backcvbgtmdesa.azurewebsites.net/api/login/authenticate",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        Username: usuario,
+                        Password: password
+                    })
+                });
+
+            const datos = await respuesta.json();
+
+            console.log(datos);
+
+            token = datos.token;
+
+            localStorage.setItem("token", token);
+
+            document.getElementById("resultado").innerText =
+                "Login exitoso";
+
+        }
+        catch (error) {
+
+            console.log(error);
+
+            document.getElementById("resultado").innerText =
+                "Error al iniciar sesión";
+        }
+    }
+
+    async function enviarMensaje() {
+
+        const mensaje = document.getElementById("mensaje").value;
+
+        token = localStorage.getItem("token");
+
+        const usuario =
+            document.getElementById("usuario").value;
+
+        try {
+
+            const respuesta = await fetch(
+                "https://backcvbgtmdesa.azurewebsites.net/api/Mensajes",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+
+                    body: JSON.stringify({
+                        Cod_Sala: 0,
+                        Login_Emisor: usuario,
+                        Contenido: mensaje
+                    })
+                });
+
+            if (respuesta.ok) {
+
+                alert("Mensaje enviado correctamente");
+            }
+            else {
+
+                alert("No se pudo enviar el mensaje");
+            }
+
+        }
+        catch (error) {
+
+            console.log(error);
+
+            alert("Ocurrió un error");
+        }
+    }
+
+</script>
+</script>
